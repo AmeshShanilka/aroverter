@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AroVerter - Sinhala Unicode Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-sm: 0.375rem;
+            --radius: 0.5rem;
+            --radius-lg: 0.75rem;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Dark mode variables */
+        .dark-mode {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #60a5fa;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .converter-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (min-width: 1024px) {
+            .converter-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .text-box-container {
+            position: relative;
+            background-color: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .text-box-container:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .text-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+
+        .text-box-header .char-count {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 1.5rem;
+            border: none;
+            resize: none;
+            font-size: 1.125rem;
+            background-color: var(--surface);
+            color: var(--text-primary);
+            transition: var(--transition);
+            line-height: 1.75;
+        }
+
+        textarea:focus {
+            outline: none;
+            background-color: var(--surface);
+        }
+
+        .input-text {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .output-text {
+            font-family: 'Iskoola Pota', 'Arial Unicode MS', sans-serif;
+            font-size: 1.25rem;
+        }
+
+        .text-box-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--background);
+            transform: translateY(-1px);
+        }
+
+        .features-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+        }
+
+        .scheme-toggle {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .toggle-btn {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--primary);
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toggle-btn:hover {
+            background-color: var(--background);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .scheme-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            background-color: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 3rem;
+        }
+
+        .scheme-container.show {
+            max-height: 3000px;
+            padding: 2rem;
+        }
+
+        .scheme-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .scheme-section h3 {
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--primary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .scheme-section h3 i {
+            font-size: 1.25rem;
+        }
+
+        .scheme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .scheme-item {
+            padding: 1.25rem;
+            border-radius: var(--radius);
+            background-color: var(--background);
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .scheme-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-sm);
+            border-color: var(--primary-light);
+        }
+
+        .sinhala-char {
+            font-family: 'Iskoola Pota', 'Arial Unicode MS', sans-serif;
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .english-char {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-link:hover {
+            color: var(--primary);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.3s ease;
+            display: none;
+            z-index: 100;
+        }
+
+        .loading-bar {
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            width: 0;
+            transition: width 0.3s ease;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-radius: 0 0 0 var(--radius-lg);
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--text-primary);
+            color: white;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.875rem;
+            font-weight: normal;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Dark mode toggle button */
+        .dark-mode-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 100;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 3px;
+            background-color: var(--primary);
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--surface);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(28px);
+            background-color: var(--primary);
+        }
+
+        .toggle-icon {
+            position: absolute;
+            top: 5px;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .sun-icon {
+            left: 6px;
+        }
+
+        .moon-icon {
+            right: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .scheme-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+
+            .dark-mode-toggle {
+                top: 1rem;
+                right: 1rem;
+            }
+
+            .toggle-switch {
+                width: 50px;
+                height: 25px;
+            }
+
+            .slider:before {
+                height: 18px;
+                width: 18px;
+                bottom: 2px;
+            }
+
+            input:checked + .slider:before {
+                transform: translateX(24px);
+            }
+
+            .toggle-icon {
+                font-size: 0.8rem;
+                top: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dark Mode Toggle -->
+    <div class="dark-mode-toggle">
+        <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="slider"></span>
+            <i class="fas fa-sun toggle-icon sun-icon"></i>
+            <i class="fas fa-moon toggle-icon moon-icon"></i>
+        </label>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-language logo-icon"></i>
+                <span>AroVerter</span>
+            </div>
+            <h1>Sinhala Unicode Converter</h1>
+            <p class="subtitle">Convert Singlish/Sinhala transliteration to Sinhala Unicode in real-time with No Character Limits</p>
+        </header>
+
+        <div class="features-section">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3 class="feature-title">Real-time Conversion</h3>
+                <p class="feature-desc">See your Sinhala Unicode appear instantly as you type in Singlish</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-infinity"></i>
+                </div>
+                <h3 class="feature-title">No Limits</h3>
+                <p class="feature-desc">Convert as much text as you need with no character restrictions</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-clipboard"></i>
+                </div>
+                <h3 class="feature-title">Easy Copy</h3>
+                <p class="feature-desc">One-click copy your converted text to use anywhere</p>
+            </div>
+        </div>
+
+        <div class="converter-container">
+            <div class="text-box-container">
+                <div class="text-box-header">
+                    <span>Singlish Input</span>
+                    <span class="char-count"><span id="input-count">0</span> characters</span>
+                </div>
+                <textarea class="input-text" id="input-box" placeholder="Type your Singlish text here (e.g., 'kohomadha' or 'කොහොමද')..."></textarea>
+                <div class="loading-bar" id="loading-bar"></div>
+                <div class="text-box-footer">
+                    <button class="btn btn-secondary" id="reset-btn">
+                        <i class="fas fa-redo"></i>
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-box-container">
+                <div class="text-box-header">
+                    <span>Sinhala Unicode Output</span>
+                    <span class="char-count"><span id="output-count">0</span> characters</span>
+                </div>
+                <textarea class="output-text" id="output-box" readonly></textarea>
+                <div class="text-box-footer">
+                    <button class="btn btn-primary" id="copy-btn">
+                        <i class="fas fa-copy"></i>
+                        Copy Text
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="scheme-toggle">
+            <button class="toggle-btn" id="scheme-toggle">
+                <i class="fas fa-table" id="scheme-icon"></i>
+                Show Transliteration Scheme
+            </button>
+        </div>
+
+        <div class="scheme-container" id="scheme-container">
+            <div class="scheme-section">
+                <h3><i class="fas fa-volume-up"></i> Vowel Sounds</h3>
+                <div class="scheme-grid">
+                    <div class="scheme-item">
+                        <div class="sinhala-char">අ</div>
+                        <div class="english-char">a</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ආ</div>
+                        <div class="english-char">aa, a)</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඇ</div>
+                        <div class="english-char">A, /a</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඈ</div>
+                        <div class="english-char">Aa, A), ae</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඉ</div>
+                        <div class="english-char">i</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඊ</div>
+                        <div class="english-char">ii, i), ie, ee</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">එ</div>
+                        <div class="english-char">e</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඒ</div>
+                        <div class="english-char">ea, e), ei</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඔ</div>
+                        <div class="english-char">o</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඕ</div>
+                        <div class="english-char">oe, o)</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">උ</div>
+                        <div class="english-char">u</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඌ</div>
+                        <div class="english-char">uu, u), oo</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඖ</div>
+                        <div class="english-char">au</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඓ</div>
+                        <div class="english-char">I</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scheme-section">
+                <h3><i class="fas fa-keyboard"></i> Consonants</h3>
+                <div class="scheme-grid">
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ක</div>
+                        <div class="english-char">k</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ග</div>
+                        <div class="english-char">g</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ච</div>
+                        <div class="english-char">ch</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ජ</div>
+                        <div class="english-char">j</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ට</div>
+                        <div class="english-char">t</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඩ</div>
+                        <div class="english-char">d</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ත</div>
+                        <div class="english-char">th</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ද</div>
+                        <div class="english-char">dh</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ප</div>
+                        <div class="english-char">p</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">බ</div>
+                        <div class="english-char">b</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ය</div>
+                        <div class="english-char">y</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ර</div>
+                        <div class="english-char">r</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ල</div>
+                        <div class="english-char">l</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ව</div>
+                        <div class="english-char">v, w</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ස</div>
+                        <div class="english-char">s</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">හ</div>
+                        <div class="english-char">h</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ණ</div>
+                        <div class="english-char">N</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ළ</div>
+                        <div class="english-char">L</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඛ</div>
+                        <div class="english-char">kh, K</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඝ</div>
+                        <div class="english-char">gh, G</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඡ</div>
+                        <div class="english-char">Ch</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ථ</div>
+                        <div class="english-char">Th</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ධ</div>
+                        <div class="english-char">Dh</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">භ</div>
+                        <div class="english-char">bh</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ශ</div>
+                        <div class="english-char">sh</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ෂ</div>
+                        <div class="english-char">Sh</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ෆ</div>
+                        <div class="english-char">f</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඣ</div>
+                        <div class="english-char">q</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scheme-section">
+                <h3><i class="fas fa-star"></i> Special Characters</h3>
+                <div class="scheme-grid">
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ර්‍</div>
+                        <div class="english-char">R, \r</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">්‍ය</div>
+                        <div class="english-char">Y, \y</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ෘ</div>
+                        <div class="english-char">ru</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ෲ</div>
+                        <div class="english-char">ruu</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ං</div>
+                        <div class="english-char">\n</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඃ</div>
+                        <div class="english-char">\h</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඞ</div>
+                        <div class="english-char">\N</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඍ</div>
+                        <div class="english-char">\R</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඬ</div>
+                        <div class="english-char">nnd</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඳ</div>
+                        <div class="english-char">nndh</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ඟ</div>
+                        <div class="english-char">nng</div>
+                    </div>
+                    <div class="scheme-item">
+                        <div class="sinhala-char">ළු</div>
+                        <div class="english-char">Lu</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-links">
+                <a href="about.html" class="footer-link">About</a>
+                <a href="privacy.html" class="footer-link">Privacy</a>
+                <a href="terms.html" class="footer-link">Terms</a>
+                
+            </div>
+            <p>AroVerter - Sinhala Unicode Converter &copy; 2025 | AroPic Creation</p>
+        </footer>
+
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle"></i> Text copied to clipboard!
+        </div>
+    </div>
+
+    <script>
+        // Variables for conversion
+        var text;
+        var nVowels;
+        var consonants = new Array();
+        var consonantsUni = new Array();
+        var vowels = new Array();
+        var vowelsUni = new Array();
+        var vowelModifiersUni = new Array();
+        var specialConsonants = new Array();
+        var specialConsonantsUni = new Array();
+        var specialCharUni = new Array();
+        var specialChar = new Array();
+
+        // Initialize vowel data
+        vowelsUni[0] = 'ඌ'; vowels[0] = 'oo'; vowelModifiersUni[0] = 'ූ';
+        vowelsUni[1] = 'ඕ'; vowels[1] = 'o\\)'; vowelModifiersUni[1] = 'ෝ';
+        vowelsUni[2] = 'ඕ'; vowels[2] = 'oe'; vowelModifiersUni[2] = 'ෝ';
+        vowelsUni[3] = 'ආ'; vowels[3] = 'aa'; vowelModifiersUni[3] = 'ා';
+        vowelsUni[4] = 'ආ'; vowels[4] = 'a\\)'; vowelModifiersUni[4] = 'ා';
+        vowelsUni[5] = 'ඈ'; vowels[5] = 'Aa'; vowelModifiersUni[5] = 'ෑ';
+        vowelsUni[6] = 'ඈ'; vowels[6] = 'A\\)'; vowelModifiersUni[6] = 'ෑ';
+        vowelsUni[7] = 'ඈ'; vowels[7] = 'ae'; vowelModifiersUni[7] = 'ෑ';
+        vowelsUni[8] = 'ඊ'; vowels[8] = 'ii'; vowelModifiersUni[8] = 'ී';
+        vowelsUni[9] = 'ඊ'; vowels[9] = 'i\\)'; vowelModifiersUni[9] = 'ී';
+        vowelsUni[10] = 'ඊ'; vowels[10] = 'ie'; vowelModifiersUni[10] = 'ී';
+        vowelsUni[11] = 'ඊ'; vowels[11] = 'ee'; vowelModifiersUni[11] = 'ී';
+        vowelsUni[12] = 'ඒ'; vowels[12] = 'ea'; vowelModifiersUni[12] = 'ේ';
+        vowelsUni[13] = 'ඒ'; vowels[13] = 'e\\)'; vowelModifiersUni[13] = 'ේ';
+        vowelsUni[14] = 'ඒ'; vowels[14] = 'ei'; vowelModifiersUni[14] = 'ේ';
+        vowelsUni[15] = 'ඌ'; vowels[15] = 'uu'; vowelModifiersUni[15] = 'ූ';
+        vowelsUni[16] = 'ඌ'; vowels[16] = 'u\\)'; vowelModifiersUni[16] = 'ූ';
+        vowelsUni[17] = 'ඖ'; vowels[17] = 'au'; vowelModifiersUni[17] = 'ෞ';
+        vowelsUni[18] = 'ඇ'; vowels[18] = '/\\a'; vowelModifiersUni[18] = 'ැ';
+        
+        vowelsUni[19] = 'අ'; vowels[19] = 'a'; vowelModifiersUni[19] = '';
+        vowelsUni[20] = 'ඇ'; vowels[20] = 'A'; vowelModifiersUni[20] = 'ැ';
+        vowelsUni[21] = 'ඉ'; vowels[21] = 'i'; vowelModifiersUni[21] = 'ි';
+        vowelsUni[22] = 'එ'; vowels[22] = 'e'; vowelModifiersUni[22] = 'ෙ';
+        vowelsUni[23] = 'උ'; vowels[23] = 'u'; vowelModifiersUni[23] = 'ු';
+        vowelsUni[24] = 'ඔ'; vowels[24] = 'o'; vowelModifiersUni[24] = 'ො';
+        vowelsUni[25] = 'ඓ'; vowels[25] = 'I'; vowelModifiersUni[25] = 'ෛ';
+        nVowels = 26;
+
+        // Initialize special consonants data
+        specialConsonantsUni[0] = 'ං'; specialConsonants[0] = /\\n/g;
+        specialConsonantsUni[1] = 'ඃ'; specialConsonants[1] = /\\h/g;
+        specialConsonantsUni[2] = 'ඞ'; specialConsonants[2] = /\\N/g;
+        specialConsonantsUni[3] = 'ඍ'; specialConsonants[3] = /\\R/g;
+        specialConsonantsUni[4] = 'ර්' + '\u200D'; specialConsonants[4] = /R/g;
+        specialConsonantsUni[5] = 'ර්' + '\u200D'; specialConsonants[5] = /\\r/g;
+        
+        // Initialize consonants data
+        consonantsUni[0] = 'ඬ'; consonants[0] = 'nnd';
+        consonantsUni[1] = 'ඳ'; consonants[1] = 'nndh';
+        consonantsUni[2] = 'ඟ'; consonants[2] = 'nng';
+        consonantsUni[3] = 'ථ'; consonants[3] = 'Th';
+        consonantsUni[4] = 'ධ'; consonants[4] = 'Dh';
+        consonantsUni[5] = 'ඝ'; consonants[5] = 'gh';
+        consonantsUni[6] = 'ඡ'; consonants[6] = 'Ch';
+        consonantsUni[7] = 'ඵ'; consonants[7] = 'ph';
+        consonantsUni[8] = 'භ'; consonants[8] = 'bh';
+        consonantsUni[9] = 'ශ'; consonants[9] = 'sh';
+        consonantsUni[10] = 'ෂ'; consonants[10] = 'Sh';
+        consonantsUni[11] = 'ඥ'; consonants[11] = 'GN';
+        consonantsUni[12] = 'ඤ'; consonants[12] = 'KN';
+        consonantsUni[13] = 'ළු'; consonants[13] = 'Lu';
+        consonantsUni[14] = 'ද'; consonants[14] = 'dh';
+        consonantsUni[15] = 'ච'; consonants[15] = 'ch';
+        consonantsUni[16] = 'ඛ'; consonants[16] = 'kh';
+        consonantsUni[17] = 'ත'; consonants[17] = 'th';
+        
+        consonantsUni[18] = 'ට'; consonants[18] = 't';
+        consonantsUni[19] = 'ක'; consonants[19] = 'k';    
+        consonantsUni[20] = 'ඩ'; consonants[20] = 'd';
+        consonantsUni[21] = 'න'; consonants[21] = 'n';
+        consonantsUni[22] = 'ප'; consonants[22] = 'p';
+        consonantsUni[23] = 'බ'; consonants[23] = 'b';
+        consonantsUni[24] = 'ම'; consonants[24] = 'm';   
+        consonantsUni[25] = '‍ය'; consonants[25] = '\\u005C' + 'y';
+        consonantsUni[26] = '‍ය'; consonants[26] = 'Y';
+        consonantsUni[27] = 'ය'; consonants[27] = 'y';
+        consonantsUni[28] = 'ජ'; consonants[28] = 'j';
+        consonantsUni[29] = 'ල'; consonants[29] = 'l';
+        consonantsUni[30] = 'ව'; consonants[30] = 'v';
+        consonantsUni[31] = 'ව'; consonants[31] = 'w';
+        consonantsUni[32] = 'ස'; consonants[32] = 's';
+        consonantsUni[33] = 'හ'; consonants[33] = 'h';
+        consonantsUni[34] = 'ණ'; consonants[34] = 'N';
+        consonantsUni[35] = 'ළ'; consonants[35] = 'L';
+        consonantsUni[36] = 'ඛ'; consonants[36] = 'K';
+        consonantsUni[37] = 'ඝ'; consonants[37] = 'G';
+        consonantsUni[38] = 'ඨ'; consonants[38] = 'T';
+        consonantsUni[39] = 'ඪ'; consonants[39] = 'D';
+        consonantsUni[40] = 'ඵ'; consonants[40] = 'P';
+        consonantsUni[41] = 'ඹ'; consonants[41] = 'B';
+        consonantsUni[42] = 'ෆ'; consonants[42] = 'f';
+        consonantsUni[43] = 'ඣ'; consonants[43] = 'q';
+        consonantsUni[44] = 'ග'; consonants[44] = 'g';
+        consonantsUni[45] = 'ර'; consonants[45] = 'r';
+
+        // Initialize special characters data
+        specialCharUni[0] = 'ෲ'; specialChar[0] = 'ruu';
+        specialCharUni[1] = 'ෘ'; specialChar[1] = 'ru';
+
+        // DOM elements
+        const inputBox = document.getElementById('input-box');
+        const outputBox = document.getElementById('output-box');
+        const copyBtn = document.getElementById('copy-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const schemeToggle = document.getElementById('scheme-toggle');
+        const schemeContainer = document.getElementById('scheme-container');
+        const schemeIcon = document.getElementById('scheme-icon');
+        const toast = document.getElementById('toast');
+        const inputCount = document.getElementById('input-count');
+        const outputCount = document.getElementById('output-count');
+        const loadingBar = document.getElementById('loading-bar');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+
+        // Check for saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.checked = true;
+        }
+
+        // Event listeners
+        inputBox.addEventListener('input', handleInput);
+        copyBtn.addEventListener('click', copyToClipboard);
+        resetBtn.addEventListener('click', resetConverter);
+        schemeToggle.addEventListener('click', toggleScheme);
+        darkModeToggle.addEventListener('change', toggleDarkMode);
+
+        // Focus input box on page load
+        inputBox.focus();
+
+        function handleInput() {
+            // Show loading animation
+            loadingBar.style.width = '100%';
+            
+            // Update character count
+            inputCount.textContent = inputBox.value.length;
+            
+            // Convert text with a slight delay for better UX
+            setTimeout(() => {
+                startText();
+                outputCount.textContent = outputBox.value.length;
+                loadingBar.style.width = '0';
+            }, 50);
+        }
+
+        function startText() {
+            text = inputBox.value;
+            
+            // Special consonants
+            for (let i = 0; i < specialConsonants.length; i++) {
+                text = text.replace(specialConsonants[i], specialConsonantsUni[i]);
+            }
+            
+            // Consonants + special chars
+            for (let i = 0; i < specialCharUni.length; i++) {
+                for (let j = 0; j < consonants.length; j++) {
+                    const s = consonants[j] + specialChar[i];
+                    const v = consonantsUni[j] + specialCharUni[i];
+                    const r = new RegExp(s, "g");
+                    text = text.replace(r, v);
+                }
+            }
+            
+            // Consonants + Rakaransha + vowel modifiers
+            for (let j = 0; j < consonants.length; j++) {
+                for (let i = 0; i < vowels.length; i++) {
+                    const s = consonants[j] + "r" + vowels[i];
+                    const v = consonantsUni[j] + "්‍ර" + vowelModifiersUni[i];
+                    const r = new RegExp(s, "g");
+                    text = text.replace(r, v);
+                }
+                const s = consonants[j] + "r";
+                const v = consonantsUni[j] + "්‍ර";
+                const r = new RegExp(s, "g");
+                text = text.replace(r, v);
+            }
+            
+            // Consonants + vowel modifiers
+            for (let i = 0; i < consonants.length; i++) {
+                for (let j = 0; j < nVowels; j++) { 
+                    const s = consonants[i] + vowels[j];
+                    const v = consonantsUni[i] + vowelModifiersUni[j];
+                    const r = new RegExp(s, "g");
+                    text = text.replace(r, v);
+                }
+            }
+            
+            // Consonants + HAL
+            for (let i = 0; i < consonants.length; i++) {
+                const r = new RegExp(consonants[i], "g");
+                text = text.replace(r, consonantsUni[i] + "්");
+            }
+            
+            // Vowels
+            for (let i = 0; i < vowels.length; i++) {
+                const r = new RegExp(vowels[i], "g");
+                text = text.replace(r, vowelsUni[i]);
+            }
+            
+            outputBox.value = text;
+        }
+
+        function copyToClipboard() {
+            outputBox.select();
+            document.execCommand('copy');
+            
+            // Show success toast
+            toast.style.display = 'flex';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+
+        function resetConverter() {
+            inputBox.value = '';
+            outputBox.value = '';
+            inputCount.textContent = '0';
+            outputCount.textContent = '0';
+            inputBox.focus();
+        }
+
+        function toggleScheme() {
+            schemeContainer.classList.toggle('show');
+            
+            // Update icon and text
+            if (schemeContainer.classList.contains('show')) {
+                schemeIcon.className = 'fas fa-times';
+                schemeToggle.innerHTML = `<i class="fas fa-times" id="scheme-icon"></i> Hide Transliteration Scheme`;
+            } else {
+                schemeIcon.className = 'fas fa-table';
+                schemeToggle.innerHTML = `<i class="fas fa-table" id="scheme-icon"></i> Show Transliteration Scheme`;
+            }
+        }
+
+        function toggleDarkMode() {
+            if (darkModeToggle.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+    </script>
+</body>
+</html>
